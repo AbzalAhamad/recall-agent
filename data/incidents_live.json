@@ -1,0 +1,235 @@
+[
+  {
+    "incident_id": "LIVE-2040",
+    "family": "redis_eviction",
+    "title": "Redis maxmemory eviction causing cache stampede",
+    "severity": "SEV2",
+    "service": "notifications",
+    "opened_at": "2026-12-02T18:00:00Z",
+    "resolved_at": "2026-12-02T18:22:00Z",
+    "time_to_resolve_min": 22,
+    "responder": "marcus.chen",
+    "symptom": "p99 latency on notifications jumped from 120ms to 2400ms",
+    "log_excerpt": [
+      "WARN redis: OOM command not allowed when used memory > 'maxmemory'",
+      "INFO redis: evicted_keys=48211 policy=allkeys-lru"
+    ],
+    "failed_attempts": [
+      "Restarted notifications pods (no effect, stampede resumed in 4 min)"
+    ],
+    "root_cause": "Redis maxmemory eviction causing cache stampede",
+    "resolution": "Raised Redis maxmemory 4GB->8GB, switched policy to volatile-lru, added TTL jitter to hot keys",
+    "runbook": "RB-014 Redis capacity & eviction",
+    "postmortem_note": "Contributing factor: no alerting on leading indicator. Follow-up ticket OPS-890 filed."
+  },
+  {
+    "incident_id": "LIVE-2041",
+    "family": "disk_full_logs",
+    "title": "Node disk full from unrotated log files",
+    "severity": "SEV3",
+    "service": "orders-api",
+    "opened_at": "2026-12-03T23:00:00Z",
+    "resolved_at": "2026-12-03T23:15:00Z",
+    "time_to_resolve_min": 15,
+    "responder": "lena.fischer",
+    "symptom": "Writes failing on orders-api: no space left on device",
+    "log_excerpt": [
+      "WARN kubelet: eviction manager: attempting to reclaim ephemeral-storage",
+      "ERROR orders-api: IOError: [Errno 28] No space left on device"
+    ],
+    "failed_attempts": [
+      "Deleted old pods (new pods scheduled onto same full node)"
+    ],
+    "root_cause": "Node disk full from unrotated log files",
+    "resolution": "Truncated oversized /var/log files, cordoned node, enabled logrotate with 7d retention and size cap",
+    "runbook": "RB-019 Node disk pressure",
+    "postmortem_note": "Contributing factor: no alerting on leading indicator. Follow-up ticket OPS-689 filed."
+  },
+  {
+    "incident_id": "LIVE-2042",
+    "family": "redis_eviction",
+    "title": "Redis maxmemory eviction causing cache stampede",
+    "severity": "SEV2",
+    "service": "search-gateway",
+    "opened_at": "2026-12-05T01:00:00Z",
+    "resolved_at": "2026-12-05T01:16:00Z",
+    "time_to_resolve_min": 16,
+    "responder": "tomas.novak",
+    "symptom": "search-gateway DB CPU at 95% after cache hit-rate collapsed to 78%",
+    "log_excerpt": [
+      "ERROR search-gateway: cache miss ratio 78% - falling through to primary DB",
+      "INFO redis: evicted_keys=48211 policy=allkeys-lru"
+    ],
+    "failed_attempts": [
+      "Scaled search-gateway replicas 4->12 (DB load worsened)"
+    ],
+    "root_cause": "Redis maxmemory eviction causing cache stampede",
+    "resolution": "Raised Redis maxmemory 4GB->8GB, switched policy to volatile-lru, added TTL jitter to hot keys",
+    "runbook": "RB-014 Redis capacity & eviction",
+    "postmortem_note": "Contributing factor: no alerting on leading indicator. Follow-up ticket OPS-349 filed."
+  },
+  {
+    "incident_id": "LIVE-2043",
+    "family": "tls_cert_expiry",
+    "title": "Expired TLS certificate on internal service mesh",
+    "severity": "SEV1",
+    "service": "orders-api",
+    "opened_at": "2026-12-06T07:00:00Z",
+    "resolved_at": "2026-12-06T07:54:00Z",
+    "time_to_resolve_min": 54,
+    "responder": "tomas.novak",
+    "symptom": "mTLS handshake failures from orders-api, starting at 06:00 UTC",
+    "log_excerpt": [
+      "WARN orders-api: x509: certificate has expired or is not yet valid",
+      "ERROR istio-proxy: upstream connect error, TLS_error:|268435581"
+    ],
+    "failed_attempts": [
+      "Restarted envoy sidecars (still failing)"
+    ],
+    "root_cause": "Expired TLS certificate on internal service mesh",
+    "resolution": "Force-renewed cert via cert-manager (kubectl cert-manager renew), restarted sidecars, added 14-day expiry alert",
+    "runbook": "RB-033 Certificate rotation",
+    "postmortem_note": "Contributing factor: no alerting on leading indicator. Follow-up ticket OPS-392 filed."
+  },
+  {
+    "incident_id": "LIVE-2044",
+    "family": "db_pool",
+    "title": "Postgres connection pool exhaustion",
+    "severity": "SEV1",
+    "service": "notifications",
+    "opened_at": "2026-12-07T12:00:00Z",
+    "resolved_at": "2026-12-07T12:41:00Z",
+    "time_to_resolve_min": 41,
+    "responder": "lena.fischer",
+    "symptom": "Requests to notifications queueing, timeouts after 30s",
+    "log_excerpt": [
+      "FATAL: remaining connection slots are reserved for non-replication superuser connections",
+      "WARN pgbouncer: no more connections allowed (max_client_conn)"
+    ],
+    "failed_attempts": [
+      "Increased notifications pool size 20->50 (hit server max_connections)",
+      "Restarted PgBouncer (recovered 2 min, then relapsed)"
+    ],
+    "root_cause": "Postgres connection pool exhaustion",
+    "resolution": "Killed idle-in-transaction sessions, set idle_in_transaction_session_timeout=30s, fixed leaked connection in retry path",
+    "runbook": "RB-021 Postgres connections",
+    "postmortem_note": "Contributing factor: no alerting on leading indicator. Follow-up ticket OPS-613 filed."
+  },
+  {
+    "incident_id": "LIVE-2045",
+    "family": "memory_leak",
+    "title": "Memory leak causing OOMKilled pods",
+    "severity": "SEV3",
+    "service": "inventory-worker",
+    "opened_at": "2026-12-08T15:00:00Z",
+    "resolved_at": "2026-12-08T16:10:00Z",
+    "time_to_resolve_min": 70,
+    "responder": "priya.nair",
+    "symptom": "Gradual memory growth on inventory-worker, GC pauses up to 1200ms",
+    "log_excerpt": [
+      "ERROR inventory-worker: java.lang.OutOfMemoryError: Java heap space",
+      "Last State: Terminated Reason: OOMKilled Exit Code: 137"
+    ],
+    "failed_attempts": [
+      "Doubled memory limit (OOM delayed, not fixed)"
+    ],
+    "root_cause": "Memory leak causing OOMKilled pods",
+    "resolution": "Heap dump showed unbounded in-memory session cache; added LRU bound (max 50k) and TTL, redeployed",
+    "runbook": "RB-031 Memory leak triage",
+    "postmortem_note": "Contributing factor: no alerting on leading indicator. Follow-up ticket OPS-856 filed."
+  },
+  {
+    "incident_id": "LIVE-2046",
+    "family": "disk_full_logs",
+    "title": "Node disk full from unrotated log files",
+    "severity": "SEV3",
+    "service": "orders-api",
+    "opened_at": "2026-12-09T20:00:00Z",
+    "resolved_at": "2026-12-09T20:11:00Z",
+    "time_to_resolve_min": 11,
+    "responder": "tomas.novak",
+    "symptom": "orders-api pods evicted with DiskPressure",
+    "log_excerpt": [
+      "NodeHasDiskPressure: /var/log at 98% utilisation",
+      "WARN kubelet: eviction manager: attempting to reclaim ephemeral-storage"
+    ],
+    "failed_attempts": [
+      "Deleted old pods (new pods scheduled onto same full node)"
+    ],
+    "root_cause": "Node disk full from unrotated log files",
+    "resolution": "Truncated oversized /var/log files, cordoned node, enabled logrotate with 7d retention and size cap",
+    "runbook": "RB-019 Node disk pressure",
+    "postmortem_note": "Contributing factor: no alerting on leading indicator. Follow-up ticket OPS-571 filed."
+  },
+  {
+    "incident_id": "LIVE-2047",
+    "family": "kafka_lag",
+    "title": "Kafka consumer lag from poison-pill message",
+    "severity": "SEV2",
+    "service": "payments-svc",
+    "opened_at": "2026-12-10T23:00:00Z",
+    "resolved_at": "2026-12-10T23:28:00Z",
+    "time_to_resolve_min": 28,
+    "responder": "tomas.novak",
+    "symptom": "Order events delayed 4100s end-to-end",
+    "log_excerpt": [
+      "WARN consumer-group orders-processor: rebalancing, member timed out",
+      "INFO kafka: consumer lag partition=3 lag=184201"
+    ],
+    "failed_attempts": [
+      "Added consumer instances (rebalance storm made lag worse)"
+    ],
+    "root_cause": "Kafka consumer lag from poison-pill message",
+    "resolution": "Skipped poison offset on partition 3, routed to dead-letter topic, added schema-compat check to producer CI",
+    "runbook": "RB-026 Kafka consumer lag",
+    "postmortem_note": "Contributing factor: no alerting on leading indicator. Follow-up ticket OPS-538 filed."
+  },
+  {
+    "incident_id": "LIVE-2048",
+    "family": "bad_deploy_config",
+    "title": "Bad deploy: misconfigured environment variable",
+    "severity": "SEV2",
+    "service": "checkout-api",
+    "opened_at": "2026-12-12T04:00:00Z",
+    "resolved_at": "2026-12-12T04:13:00Z",
+    "time_to_resolve_min": 13,
+    "responder": "dev.patel",
+    "symptom": "checkout-api crash-looping since release v2.30.5",
+    "log_excerpt": [
+      "Back-off restarting failed container checkout-api in pod (CrashLoopBackOff)",
+      "ERROR checkout-api: KeyError: 'PAYMENT_PROVIDER_URL' not set"
+    ],
+    "failed_attempts": [
+      "Restarted pods x3 (CrashLoopBackOff persisted)",
+      "Rolled back application image only (config map still broken)"
+    ],
+    "root_cause": "Bad deploy: misconfigured environment variable",
+    "resolution": "Rolled back release v2.30.5 INCLUDING the ConfigMap; added config schema validation to CI",
+    "runbook": "RB-007 Deploy rollback",
+    "postmortem_note": "Contributing factor: no alerting on leading indicator. Follow-up ticket OPS-621 filed."
+  },
+  {
+    "incident_id": "LIVE-2049",
+    "family": "dns_coredns",
+    "title": "CoreDNS throttling / ndots amplification",
+    "severity": "SEV2",
+    "service": "search-gateway",
+    "opened_at": "2026-12-13T07:00:00Z",
+    "resolved_at": "2026-12-13T07:35:00Z",
+    "time_to_resolve_min": 35,
+    "responder": "dev.patel",
+    "symptom": "search-gateway latency spikes of 2400ms on external calls",
+    "log_excerpt": [
+      "WARN coredns: [ERROR] plugin/errors: 2 read udp i/o timeout",
+      "INFO coredns: dropped queries: 12403/min"
+    ],
+    "failed_attempts": [
+      "Restarted search-gateway (errors continued)",
+      "Checked partner API status page (partner was healthy)"
+    ],
+    "root_cause": "CoreDNS throttling / ndots amplification",
+    "resolution": "Scaled CoreDNS 2->6 replicas, enabled NodeLocal DNSCache, set ndots:2 in pod dnsConfig",
+    "runbook": "RB-040 DNS troubleshooting",
+    "postmortem_note": "Contributing factor: no alerting on leading indicator. Follow-up ticket OPS-175 filed."
+  }
+]

@@ -1,0 +1,10 @@
+{
+  "RB-014 Redis capacity & eviction": "Redis maxmemory eviction causing cache stampede",
+  "RB-021 Postgres connections": "Postgres connection pool exhaustion",
+  "RB-007 Deploy rollback": "Bad deploy: misconfigured environment variable",
+  "RB-033 Certificate rotation": "Expired TLS certificate on internal service mesh",
+  "RB-019 Node disk pressure": "Node disk full from unrotated log files",
+  "RB-026 Kafka consumer lag": "Kafka consumer lag from poison-pill message",
+  "RB-031 Memory leak triage": "Memory leak causing OOMKilled pods",
+  "RB-040 DNS troubleshooting": "CoreDNS throttling / ndots amplification"
+}
