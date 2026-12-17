@@ -72,6 +72,18 @@ def feedback(req: FeedbackReq):
     return {"retained": True}
 
 
+@app.get("/api/replay/{index}")
+def replay(index: int):
+    """Demo safety net: if Wi-Fi/Groq/Hindsight fails on stage, serve the saved benchmark run for this alert."""
+    p = ROOT / "data/results_live.json"
+    if not p.exists():
+        raise HTTPException(404, "no saved results: run python -m scripts.evaluate live")
+    rows = json.loads(p.read_text())["rows"]
+    if not 0 <= index < len(rows):
+        raise HTTPException(404, "unknown alert")
+    return {"off": rows[index]["off"], "on": rows[index]["on"]}
+
+
 @app.get("/api/results")
 def results():
     out = {}

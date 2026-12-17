@@ -107,7 +107,7 @@ elif mode == "curve":
         d = resilient(handle, agent, public_alert(inc)); ok = is_correct(d, inc["family"]); hits.append(ok)
         rb = runbook_ok(d, inc); rbs.append(rb)
         out["rows"].append({"n_memories_before": i - 1, "incident": inc["incident_id"], "family": inc["family"],
-                            "correct": ok, "runbook_ok": rb, "confidence": d.confidence, "cited": d.cited_incidents})
+                            "correct": ok, "runbook_ok": rb, "confidence": d.confidence, "cited": d.cited_incidents, "error": d.error})
         resilient(mem.retain_incident, inc)                # LEARN: the resolved incident joins memory
         PART.write_text(json.dumps({"bank_id": bank_id, "rows": out["rows"]}))   # checkpoint
         w = rbs[-8:]

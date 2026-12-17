@@ -30,7 +30,7 @@ svg text{fill:var(--mut);font-size:11px}
 <header><div><h1>Recall <span>●</span> incident response that remembers</h1>
 <div class="sub">Same alert, two agents. One forgets everything. One learns with Hindsight memory.</div></div>
 <span class="pill">Powered by Hindsight · Groq</span></header>
-<div class="bar"><select id="sel"></select><button class="go" id="run">Run incident ▶</button><span id="status" class="muted"></span></div>
+<div class="bar"><select id="sel"></select><button class="go" id="run">Run incident ▶</button><button id="rep" title="Show the saved benchmark run (works offline)">Replay saved run</button><span id="status" class="muted"></span></div>
 <div id="alert" class="alert"></div>
 <div class="grid">
 <div class="panel off"><h2>Generic agent · memory OFF</h2><div class="tag">Knows nothing about your team</div><div id="offOut" class="muted">Run an incident to compare.</div></div>
@@ -77,9 +77,15 @@ async function run(){
   try{
     const [off,on]=await Promise.all([api("/api/diagnose",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({index:i,memory:false})}),
                                        api("/api/diagnose",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({index:i,memory:true})})]);
+    if(!on.diagnosis.root_cause||!off.diagnosis.root_cause)throw new Error("LLM unavailable");
     last=on.diagnosis;$("#offOut").innerHTML=render(off.diagnosis,false,i);$("#onOut").innerHTML=render(on.diagnosis,true,i);$("#status").textContent="";
-  }catch(e){$("#status").textContent="Error: "+e.message}
+  }catch(e){await replay(i,"⚠ Live call failed ("+e.message.slice(0,60)+"): showing the saved benchmark run for this alert.")}
   $("#run").disabled=false}
+async function replay(i,msg){
+  try{const r=await api("/api/replay/"+i);last=r.on;$("#offOut").innerHTML=render(r.off,false,i);$("#onOut").innerHTML=render(r.on,true,i);
+    $("#status").textContent=msg||"Showing the saved benchmark run for this alert."}
+  catch(e2){$("#status").textContent="Error: "+e2.message}}
+$("#rep").onclick=()=>replay(+$("#sel").value);
 async function fb(i,worked){
   try{await api("/api/feedback",{method:"POST",headers:{"Content-Type":"application/json"},
     body:JSON.stringify({incident_id:alerts[i].incident_id,fix:last.recommended_fix,worked})});
