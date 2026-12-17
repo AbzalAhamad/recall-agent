@@ -82,6 +82,10 @@ You need a Hindsight API key and URL ([Hindsight Cloud](https://ui.hindsight.ai)
 - **Demo safety net.** If a live call fails, the UI replays the saved benchmark run for that alert.
 - **Long runs survive Wi-Fi drops.** The learning-curve run checkpoints after every incident and retries network errors.
 
+## Band
+
+Band desktop was installed and used to create an agent, a team and a room (Recall War Room) for the project. The product itself runs on Hindsight and Groq.
+
 ## Limitations
 
 - The incident data is **synthetic**: 40 incidents over 8 recurring failure types. Real incidents are messier, so these numbers show the mechanism, not production accuracy.
