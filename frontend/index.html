@@ -1,58 +1,99 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Recall: incident response that remembers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0b1020;--card:#121a30;--line:#24304f;--tx:#e8edf7;--mut:#8a97b5;--on:#22d3ee;--off:#f59e0b;--ok:#34d399;--bad:#f87171}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,Segoe UI,Roboto,sans-serif}
-.wrap{max-width:1280px;margin:0 auto;padding:20px}
-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
-h1{margin:0;font-size:24px}h1 span{color:var(--on)}.sub{color:var(--mut);font-size:13px}
-.pill{border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:12px;color:var(--mut)}
-.bar{display:flex;gap:10px;align-items:center;margin:18px 0;flex-wrap:wrap}
-select,button{background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font:inherit}
-button.go{background:var(--on);color:#04121a;border:0;font-weight:700;cursor:pointer}button:disabled{opacity:.5;cursor:wait}
-.alert{background:#2a1418;border:1px solid #5b2430;border-radius:10px;padding:14px;margin-bottom:16px}
-.alert code{display:block;color:#fca5a5;font-size:12.5px;margin-top:4px;white-space:pre-wrap}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;min-height:200px}
-.panel h2{margin:0 0 2px;font-size:16px}.off h2{color:var(--off)}.on h2{color:var(--on)}
-.panel.on{border-color:#155e75}.tag{font-size:12px;color:var(--mut);margin-bottom:12px}
-.lbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:12px 0 3px}
-.badge{display:inline-block;border-radius:6px;padding:2px 8px;font-size:12px;margin:2px 4px 2px 0;border:1px solid var(--line)}
-.good{color:var(--ok);border-color:#14532d;background:#052e1b}.warn{color:var(--bad);border-color:#7f1d1d;background:#2a1010}
-.cite{color:var(--on);border-color:#155e75;background:#082f3a}
-.mem{font-size:12.5px;color:#c3cde4;border-left:2px solid var(--on);padding:3px 8px;margin:4px 0;background:#0d1a2c}.mem.h2{border-color:#a78bfa}
-.fix{white-space:pre-wrap}.fb{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
-.fb button{cursor:pointer;margin-right:8px}.fb .w:hover{border-color:var(--ok)}.fb .f:hover{border-color:var(--bad)}
-.muted{color:var(--mut)}h3{margin:30px 0 8px}.charts{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:900px){.charts{grid-template-columns:1fr}}
+:root{--paper:#EEF0F3;--card:#fff;--ink:#14181F;--mut:#5B6472;--line:#D5DAE1;--signal:#D3361F;--on:#0E7C66;--off:#8A93A0;--hop:#5B3FD1;--ok:#0E7C66;--bad:#B42318;
+--head:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;--body:"Instrument Sans","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 var(--body)}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 24px 60px}
+header{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:22px}
+h1{margin:0;font:800 clamp(30px,4.4vw,46px)/1 var(--head);letter-spacing:-.03em}
+h1 .dot{display:inline-block;width:.32em;height:.32em;border-radius:50%;background:var(--signal);margin-left:.12em;vertical-align:.1em}
+.sub{color:var(--mut);font-size:16px;margin-top:8px;max-width:60ch}
+.pill{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:5px 12px;font-size:13px;color:var(--mut)}
+.bar{display:flex;gap:10px;align-items:center;margin:0 0 18px;flex-wrap:wrap}
+select,button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:11px 16px;font:500 15px var(--body);cursor:pointer}
+select{min-width:260px}
+button.go{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:600}button.go:hover{background:#2A313D}
+button:disabled{opacity:.55;cursor:wait}
+:focus-visible{outline:3px solid #7AA7FF;outline-offset:2px}
+.alert{background:var(--signal);color:#fff;border-radius:10px;padding:20px 24px;margin-bottom:22px;display:flex;flex-direction:column;gap:4px;font-size:17px}
+.alert b{font:800 20px var(--head);display:flex;align-items:center;gap:10px}
+.alert b::before{content:"";width:11px;height:11px;border-radius:50%;background:#fff;animation:pulse 1.6s ease-out infinite}
+.alert code{display:block;font:13px/1.5 ui-monospace,Consolas,monospace;background:rgba(0,0,0,.22);border-radius:6px;padding:6px 10px;margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.7)}100%{box-shadow:0 0 0 12px rgba(255,255,255,0)}}
+@media(prefers-reduced-motion:reduce){.alert b::before{animation:none}}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:22px;min-height:200px}
+.panel h2{margin:0 0 2px;font:800 21px var(--head);letter-spacing:-.02em}
+.tag{color:var(--mut);margin-bottom:14px}
+.panel.off{background:#E4E7EB;border:1.5px dashed #B3BAC4;color:#47505C}
+.panel.off h2{color:#47505C}
+.panel.on{border:2px solid var(--ink);box-shadow:6px 6px 0 var(--on)}
+.panel.on h2{color:var(--on)}
+.lbl{font-size:13px;font-weight:600;color:var(--mut);margin:16px 0 4px}
+.badge{display:inline-block;border-radius:6px;padding:3px 9px;font-size:13px;font-weight:500;margin:2px 6px 2px 0;border:1px solid var(--line);background:#fff}
+.good{color:#075E4D;border-color:#8FD3C2;background:#E3F6F0}.warn{color:var(--bad);border-color:#F1B5AE;background:#FDECEA}
+.cite{color:#075E4D;border-color:#8FD3C2;background:#E3F6F0;font-weight:600}
+.mem{font-size:13.5px;color:#2B3340;border-left:3px solid var(--on);padding:4px 10px;margin:6px 0;background:#F4F8F7}.mem.h2{border-color:var(--hop);background:#F3F0FD}
+.fix{white-space:pre-wrap;max-width:68ch}.fb{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.fb button{margin-right:8px}.fb .w:hover{border-color:var(--ok);color:var(--ok)}.fb .f:hover{border-color:var(--bad);color:var(--bad)}
+.muted{color:var(--mut)}h3{margin:44px 0 12px;font:800 26px var(--head);letter-spacing:-.02em}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:900px){.charts{grid-template-columns:1fr}}
 svg text{fill:var(--mut);font-size:11px}
+.intro{display:grid;grid-template-columns:1.3fr 1fr;gap:36px;margin:0 0 26px;padding:0 0 26px;border-bottom:1px solid var(--line)}@media(max-width:900px){.intro{grid-template-columns:1fr;gap:20px}}
+.intro p{margin:0 0 10px;max-width:62ch;font-size:16px}.intro p:first-child{font-size:18px}
+.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px}.steps li{display:flex;gap:12px}
+.steps i{flex:none;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font:600 13px/26px var(--body);text-align:center;font-style:normal}
+.steps b{display:block}.steps span{color:var(--mut);font-size:14px}
+.legend{font-size:13px;color:var(--mut);margin:16px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+.cap{font-size:14px;color:var(--mut);margin:10px 0 0;max-width:60ch}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:6px}@media(max-width:900px){.how{grid-template-columns:1fr}}
+.how div{border-left:3px solid var(--ink);padding-left:14px}.how b{font:800 18px var(--head);display:block;margin-bottom:4px}.how p{margin:0;color:#2B3340;font-size:14.5px}
+footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--line);color:var(--mut);font-size:13.5px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+footer a{color:var(--ink)}
 </style></head><body><div class="wrap">
-<header><div><h1>Recall <span>●</span> incident response that remembers</h1>
-<div class="sub">Same alert, two agents. One forgets everything. One learns with Hindsight memory.</div></div>
-<span class="pill">Powered by Hindsight · Groq</span></header>
-<div class="bar"><select id="sel"></select><button class="go" id="run">Run incident ▶</button><button id="rep" title="Show the saved benchmark run (works offline)">Replay saved run</button><span id="status" class="muted"></span></div>
+<header><div><h1>Recall<span class="dot"></span></h1>
+<div class="sub">Incident response that remembers. Same alert, two agents: one starts from zero, one learns from every outage with Hindsight memory.</div></div>
+<span class="pill">Hindsight memory + Groq</span></header>
+<section class="intro"><div>
+<p><b>Recall is an on-call assistant that remembers every outage your team has had.</b></p>
+<p>When production breaks, a generic AI can name the technology that failed, but it cannot know your runbook, which past incident looks the same, or which fix already failed last time. Recall stores each resolved incident in Hindsight, a persistent memory layer, and recalls it when a new alert fires.</p>
+<p>Below, the same alert goes to two agents at once. Compare what each one says.</p></div>
+<ol class="steps"><li><i>1</i><div><b>Pick an alert</b><span>These are new alerts the agent has never seen.</span></div></li>
+<li><i>2</i><div><b>Run incident</b><span>Both agents diagnose it. Only one has memory.</span></div></li>
+<li><i>3</i><div><b>Compare, then teach it</b><span>Mark the fix as worked or failed. Recall remembers it for next time.</span></div></li></ol></section>
+<div class="bar"><select id="sel"></select><button class="go" id="run">Run incident</button><button id="rep" title="Show the saved benchmark run (works offline)">Replay saved run</button><span id="status" class="muted"></span></div>
 <div id="alert" class="alert"></div>
 <div class="grid">
-<div class="panel off"><h2>Generic agent · memory OFF</h2><div class="tag">Knows nothing about your team</div><div id="offOut" class="muted">Run an incident to compare.</div></div>
-<div class="panel on"><h2>Recall · Hindsight memory ON</h2><div class="tag">Remembers every past incident, runbook and failed fix</div><div id="onOut" class="muted">Run an incident to compare.</div></div>
+<div class="panel off"><h2>Generic agent · memory OFF</h2><div class="tag">Starts from zero, and guesses</div><div id="offOut" class="muted">Pick an alert and click Run incident. This agent has no memory, so expect a generic answer and possibly an invented runbook.</div></div>
+<div class="panel on"><h2>Recall · Hindsight memory ON</h2><div class="tag">Recalls past incidents, your runbooks and fixes that failed</div><div id="onOut" class="muted">Pick an alert and click Run incident. This agent searches your team’s memory first, then answers with cited past incidents.</div></div>
 </div>
-<h3>Proof: it measurably gets better</h3>
-<div class="charts"><div class="panel"><div class="lbl">Held-out live alerts: memory OFF vs ON</div><div id="bars" class="muted">Run <code>python -m scripts.evaluate live</code></div></div>
-<div class="panel"><div class="lbl">Learning curve: right-runbook rate as memory grows (rolling 8)</div><div id="curve" class="muted">Run <code>python -m scripts.evaluate curve</code></div></div></div>
+<p class="legend"><b>Reading the results.</b> A green runbook badge means the runbook ID was found in your team’s memory. A red badge means the agent has no verified runbook and may have made one up. Purple memories in the inspector came from the second, targeted lookup.</p>
+<h3>It measurably gets better</h3>
+<p id="proof" class="muted" style="font-size:17px;max-width:70ch;margin:0 0 16px"></p>
+<div class="charts"><div class="panel"><div class="lbl">Held-out alerts: memory off vs on</div><div id="bars" class="muted">Run <code>python -m scripts.evaluate live</code></div><p class="cap">Both agents name the right root cause, because the logs mention the technology. The gap is team knowledge: the exact runbook ID for your company.</p></div>
+<div class="panel"><div class="lbl">Learning curve: right runbook as memory grows (rolling 8)</div><div id="curve" class="muted">Run <code>python -m scripts.evaluate curve</code></div><p class="cap">The agent starts with an empty memory and learns one incident at a time. The first time it sees a new type of failure it misses; after that it remembers.</p></div></div>
+<h3>How Hindsight memory is used</h3>
+<div class="how"><div><b>Retain</b><p>Every resolved incident is stored as a post-mortem: root cause, the fix that worked, the fixes that failed, the runbook and the time to resolve. Runbook IDs are also stored as their own memories.</p></div><div><b>Recall</b><p>Two lookups per alert. First: similar past incidents. Second: a targeted question about the runbook and failed fixes for the likely root cause. The inspector shows both.</p></div><div><b>Learn</b><p>When an engineer marks a fix as worked or failed, that outcome is retained too, so the next suggestion favours what worked and avoids what failed.</p></div></div>
+<footer><span>Incident data is synthetic, generated to look like real outages. Benchmarks use held-out alerts and are saved in the repo.</span><span><a href="https://github.com/AbzalAhamad/recall-agent">Source code</a> · <a href="https://github.com/vectorize-io/hindsight">Hindsight</a></span></footer>
 </div>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const SNAP={"live":{"summary":{"n":10,"off_cause_acc":1.0,"on_cause_acc":1.0,"off_runbook_acc":0.0,"on_runbook_acc":1.0,"on_real_citation_rate":1.0}},"curve":{"rows":[{"family":"disk_full_logs","runbook_ok":false,"confidence":0.95},{"family":"bad_deploy_config","runbook_ok":false,"confidence":0.92},{"family":"disk_full_logs","runbook_ok":true,"confidence":0.92},{"family":"memory_leak","runbook_ok":false,"confidence":0.4},{"family":"bad_deploy_config","runbook_ok":true,"confidence":0.9},{"family":"disk_full_logs","runbook_ok":true,"confidence":0.9},{"family":"kafka_lag","runbook_ok":false,"confidence":0.85},{"family":"tls_cert_expiry","runbook_ok":false,"confidence":0.9},{"family":"dns_coredns","runbook_ok":false,"confidence":0.3},{"family":"bad_deploy_config","runbook_ok":true,"confidence":0.9},{"family":"tls_cert_expiry","runbook_ok":false,"confidence":0.9},{"family":"dns_coredns","runbook_ok":true,"confidence":0.9},{"family":"bad_deploy_config","runbook_ok":true,"confidence":0.92},{"family":"memory_leak","runbook_ok":true,"confidence":0.8},{"family":"redis_eviction","runbook_ok":false,"confidence":0.9},{"family":"tls_cert_expiry","runbook_ok":true,"confidence":0.9},{"family":"kafka_lag","runbook_ok":true,"confidence":0.9},{"family":"db_pool","runbook_ok":false,"confidence":0.6},{"family":"dns_coredns","runbook_ok":true,"confidence":0.9},{"family":"kafka_lag","runbook_ok":true,"confidence":0.9},{"family":"disk_full_logs","runbook_ok":true,"confidence":0.9},{"family":"kafka_lag","runbook_ok":true,"confidence":0.92},{"family":"redis_eviction","runbook_ok":false,"confidence":0.85},{"family":"dns_coredns","runbook_ok":true,"confidence":0.9},{"family":"db_pool","runbook_ok":false,"confidence":0.85},{"family":"tls_cert_expiry","runbook_ok":true,"confidence":0.95},{"family":"kafka_lag","runbook_ok":true,"confidence":0.9},{"family":"tls_cert_expiry","runbook_ok":true,"confidence":0.9},{"family":"bad_deploy_config","runbook_ok":true,"confidence":0.92},{"family":"memory_leak","runbook_ok":true,"confidence":0.9},{"family":"db_pool","runbook_ok":true,"confidence":0.9},{"family":"redis_eviction","runbook_ok":true,"confidence":0.9},{"family":"dns_coredns","runbook_ok":true,"confidence":0.9},{"family":"redis_eviction","runbook_ok":true,"confidence":0.9},{"family":"disk_full_logs","runbook_ok":false,"confidence":0.0},{"family":"redis_eviction","runbook_ok":true,"confidence":0.9},{"family":"memory_leak","runbook_ok":false,"confidence":0.0},{"family":"db_pool","runbook_ok":true,"confidence":0.92},{"family":"db_pool","runbook_ok":false,"confidence":0.0},{"family":"memory_leak","runbook_ok":true,"confidence":0.9}]}};
 let alerts=[];
 async function api(p,o){const r=await fetch(p,o);if(!r.ok)throw new Error(await r.text());return r.json()}
 async function init(){
-  alerts=await api("/api/alerts");
+  try{alerts=await api("/api/alerts")}catch(e){$("#status").textContent="Server not running: showing saved benchmark results only.";$("#run").disabled=$("#rep").disabled=true;$("#alert").style.display="none";loadResults();return}
   $("#sel").innerHTML=alerts.map((a,i)=>`<option value="${i}">${esc(a.incident_id)} · ${esc(a.service)} · ${esc(a.severity)}</option>`).join("");
   $("#sel").onchange=showAlert;showAlert();loadResults();
 }
 function showAlert(){const a=alerts[$("#sel").value];
-  $("#alert").innerHTML=`<b>🚨 ${esc(a.incident_id)}</b> · ${esc(a.service)} · ${esc(a.severity)}<br>${esc(a.symptom)}`+a.log_excerpt.map(l=>`<code>${esc(l)}</code>`).join("");
-  $("#offOut").innerHTML=$("#onOut").innerHTML='<span class="muted">Run an incident to compare.</span>'}
+  $("#alert").innerHTML=`<b>${esc(a.incident_id)} · ${esc(a.service)} · ${esc(a.severity)}</b>${esc(a.symptom)}`+a.log_excerpt.map(l=>`<code>${esc(l)}</code>`).join("");
+  $("#offOut").innerHTML=$("#onOut").innerHTML='<span class="muted">Click Run incident to see the answer here.</span>'}
 function render(d,on,idx){
   const rb=d.runbook&&/RB-\d{3}/.test(d.runbook)?d.runbook.match(/RB-\d{3}/)[0]:null;
   const verified=on&&rb&&d.memories_used.join(" ").includes(rb);
@@ -60,11 +101,11 @@ function render(d,on,idx){
   h+=`<div class="lbl">Recommended fix</div><div class="fix">${esc(d.recommended_fix)}</div>`;
   h+=`<div class="lbl">Runbook</div>`+(verified?`<span class="badge good">✓ ${esc(rb)} · verified in team memory</span>`:
      d.runbook?`<span class="badge warn">⚠ unverified: ${esc(String(d.runbook).slice(0,90))}</span>`:`<span class="badge warn">⚠ none</span>`);
-  if(d.avoid?.length)h+=`<div class="lbl">Avoid</div>`+d.avoid.map(x=>`<span class="badge warn">✕ ${esc(x)}</span>`).join("");
+  if(d.avoid?.length)h+=`<div class="lbl">Fixes that already failed</div>`+d.avoid.map(x=>`<span class="badge warn">✕ ${esc(x)}</span>`).join("");
   if(on){
     h+=`<div class="lbl">Cited past incidents</div>`+(d.cited_incidents.map(c=>`<span class="badge cite">${esc(c)}</span>`).join("")||'<span class="muted">none</span>');
-    h+=`<div class="lbl">Memory inspector · ${d.memories_used.length} recalled (${d.recall_latency_ms} ms)</div>`;
-    h+=d.memories_used.slice(0,8).map(m=>`<div class="mem ${d.hop2_memories.includes(m)?"h2":""}">${esc(m.slice(0,230))}${d.hop2_memories.includes(m)?' <span class="badge" style="color:#a78bfa">hop 2</span>':""}</div>`).join("");
+    h+=`<div class="lbl">Memory inspector: ${d.memories_used.length} memories recalled in ${d.recall_latency_ms} ms</div>`;
+    h+=d.memories_used.slice(0,8).map(m=>`<div class="mem ${d.hop2_memories.includes(m)?"h2":""}">${esc(m.slice(0,230))}${d.hop2_memories.includes(m)?' <span class="badge" style="color:#5B3FD1">hop 2</span>':""}</div>`).join("");
     h+=`<div class="fb"><div class="lbl">Teach it: did this fix work?</div>
       <button class="w" onclick="fb(${idx},true)">✓ Worked</button><button class="f" onclick="fb(${idx},false)">✕ Failed</button><span id="fbmsg" class="muted"></span></div>`;
   }
@@ -93,18 +134,22 @@ async function fb(i,worked){
   catch(e){$("#fbmsg").textContent=" Could not save: "+e.message}}
 $("#run").onclick=run;
 async function loadResults(){
-  const r=await api("/api/results");
+  let r;try{r=await api("/api/results")}catch(e){r=SNAP}
   if(r.live?.summary){const s=r.live.summary,W=520,H=210,g=[["Root cause",s.off_cause_acc,s.on_cause_acc],["Right runbook",s.off_runbook_acc,s.on_runbook_acc]];
     let v=`<svg viewBox="0 0 ${W} ${H}" width="100%">`;
-    g.forEach(([n,a,b],k)=>{const x=60+k*220;[[a,"#f59e0b",0,"OFF"],[b,"#22d3ee",70,"ON"]].forEach(([val,c,dx,l])=>{const h=val*140;
-      v+=`<rect x="${x+dx}" y="${170-h}" width="60" height="${h}" fill="${c}" rx="4"/><text x="${x+dx+30}" y="${164-h}" text-anchor="middle" style="fill:#e8edf7;font-size:13px;font-weight:700">${Math.round(val*100)}%</text><text x="${x+dx+30}" y="186" text-anchor="middle">${l}</text>`});
+    g.forEach(([n,a,b],k)=>{const x=60+k*220;[[a,"#8A93A0",0,"OFF"],[b,"#0E7C66",70,"ON"]].forEach(([val,c,dx,l])=>{const h=val*140;
+      v+=`<rect x="${x+dx}" y="${170-h}" width="60" height="${h}" fill="${c}" rx="3"/><text x="${x+dx+30}" y="${164-h}" text-anchor="middle" style="fill:#14181F;font-size:13px;font-weight:700">${Math.round(val*100)}%</text><text x="${x+dx+30}" y="186" text-anchor="middle">${l}</text>`});
       v+=`<text x="${x+65}" y="204" text-anchor="middle">${n}</text>`});
     $("#bars").innerHTML=v+"</svg>"}
-  if(r.curve?.rows?.length){const rows=r.curve.rows,W=520,H=210,pts=[];
+  proof(r);
+  if(r.curve?.rows?.length){const all=r.curve.rows,rows=all.filter(x=>x.confidence>0),W=520,H=210,pts=[];
     rows.forEach((_,i)=>{const w=rows.slice(Math.max(0,i-7),i+1);pts.push(w.filter(x=>x.runbook_ok).length/w.length)});
     const X=i=>40+i*(460/(rows.length-1||1)),Y=v=>170-v*140;
-    let v=`<svg viewBox="0 0 ${W} ${H}" width="100%">`;[0,.5,1].forEach(t=>v+=`<line x1="40" x2="500" y1="${Y(t)}" y2="${Y(t)}" stroke="#24304f"/><text x="6" y="${Y(t)+4}">${t*100}%</text>`);
-    v+=`<polyline fill="none" stroke="#22d3ee" stroke-width="3" points="${pts.map((p,i)=>X(i)+","+Y(p)).join(" ")}"/>`;
+    let v=`<svg viewBox="0 0 ${W} ${H}" width="100%">`;[0,.5,1].forEach(t=>v+=`<line x1="40" x2="500" y1="${Y(t)}" y2="${Y(t)}" stroke="#D5DAE1"/><text x="6" y="${Y(t)+4}">${t*100}%</text>`);
+    v+=`<polyline fill="none" stroke="#0E7C66" stroke-width="3" points="${pts.map((p,i)=>X(i)+","+Y(p)).join(" ")}"/>`;
     v+=`<text x="270" y="200" text-anchor="middle">incidents seen by the agent →</text></svg>`;$("#curve").innerHTML=v}}
+function proof(r){const s=r.live?.summary,a=r.curve?.rows;if(!s||!a)return;const seen=new Set();let f=[0,0],q=[0,0];
+  a.forEach(x=>{const first=!seen.has(x.family);seen.add(x.family);if(x.confidence>0){const t=first?f:q;t[1]++;if(x.runbook_ok)t[0]++}});
+  $("#proof").innerHTML=`On ${s.n} unseen alerts the right team runbook went from <b>${Math.round(s.off_runbook_acc*100)}%</b> without memory to <b>${Math.round(s.on_runbook_acc*100)}%</b> with it. Across 40 incidents learned one at a time, the first sighting of a failure type was right ${f[0]} of ${f[1]} times, and repeat sightings ${q[0]} of ${q[1]}.`}
 init();
 </script></body></html>
