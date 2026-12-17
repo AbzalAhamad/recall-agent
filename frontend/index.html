@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recall: incident response that remembers</title>
+<style>
+:root{--bg:#0b1020;--card:#121a30;--line:#24304f;--tx:#e8edf7;--mut:#8a97b5;--on:#22d3ee;--off:#f59e0b;--ok:#34d399;--bad:#f87171}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:1280px;margin:0 auto;padding:20px}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+h1{margin:0;font-size:24px}h1 span{color:var(--on)}.sub{color:var(--mut);font-size:13px}
+.pill{border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:12px;color:var(--mut)}
+.bar{display:flex;gap:10px;align-items:center;margin:18px 0;flex-wrap:wrap}
+select,button{background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font:inherit}
+button.go{background:var(--on);color:#04121a;border:0;font-weight:700;cursor:pointer}button:disabled{opacity:.5;cursor:wait}
+.alert{background:#2a1418;border:1px solid #5b2430;border-radius:10px;padding:14px;margin-bottom:16px}
+.alert code{display:block;color:#fca5a5;font-size:12.5px;margin-top:4px;white-space:pre-wrap}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;min-height:200px}
+.panel h2{margin:0 0 2px;font-size:16px}.off h2{color:var(--off)}.on h2{color:var(--on)}
+.panel.on{border-color:#155e75}.tag{font-size:12px;color:var(--mut);margin-bottom:12px}
+.lbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:12px 0 3px}
+.badge{display:inline-block;border-radius:6px;padding:2px 8px;font-size:12px;margin:2px 4px 2px 0;border:1px solid var(--line)}
+.good{color:var(--ok);border-color:#14532d;background:#052e1b}.warn{color:var(--bad);border-color:#7f1d1d;background:#2a1010}
+.cite{color:var(--on);border-color:#155e75;background:#082f3a}
+.mem{font-size:12.5px;color:#c3cde4;border-left:2px solid var(--on);padding:3px 8px;margin:4px 0;background:#0d1a2c}.mem.h2{border-color:#a78bfa}
+.fix{white-space:pre-wrap}.fb{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.fb button{cursor:pointer;margin-right:8px}.fb .w:hover{border-color:var(--ok)}.fb .f:hover{border-color:var(--bad)}
+.muted{color:var(--mut)}h3{margin:30px 0 8px}.charts{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:900px){.charts{grid-template-columns:1fr}}
+svg text{fill:var(--mut);font-size:11px}
+</style></head><body><div class="wrap">
+<header><div><h1>Recall <span>●</span> incident response that remembers</h1>
+<div class="sub">Same alert, two agents. One forgets everything. One learns with Hindsight memory.</div></div>
+<span class="pill">Powered by Hindsight · Groq</span></header>
+<div class="bar"><select id="sel"></select><button class="go" id="run">Run incident ▶</button><span id="status" class="muted"></span></div>
+<div id="alert" class="alert"></div>
+<div class="grid">
+<div class="panel off"><h2>Generic agent · memory OFF</h2><div class="tag">Knows nothing about your team</div><div id="offOut" class="muted">Run an incident to compare.</div></div>
+<div class="panel on"><h2>Recall · Hindsight memory ON</h2><div class="tag">Remembers every past incident, runbook and failed fix</div><div id="onOut" class="muted">Run an incident to compare.</div></div>
+</div>
+<h3>Proof: it measurably gets better</h3>
+<div class="charts"><div class="panel"><div class="lbl">Held-out live alerts: memory OFF vs ON</div><div id="bars" class="muted">Run <code>python -m scripts.evaluate live</code></div></div>
+<div class="panel"><div class="lbl">Learning curve: right-runbook rate as memory grows (rolling 8)</div><div id="curve" class="muted">Run <code>python -m scripts.evaluate curve</code></div></div></div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let alerts=[];
+async function api(p,o){const r=await fetch(p,o);if(!r.ok)throw new Error(await r.text());return r.json()}
+async function init(){
+  alerts=await api("/api/alerts");
+  $("#sel").innerHTML=alerts.map((a,i)=>`<option value="${i}">${esc(a.incident_id)} · ${esc(a.service)} · ${esc(a.severity)}</option>`).join("");
+  $("#sel").onchange=showAlert;showAlert();loadResults();
+}
+function showAlert(){const a=alerts[$("#sel").value];
+  $("#alert").innerHTML=`<b>🚨 ${esc(a.incident_id)}</b> · ${esc(a.service)} · ${esc(a.severity)}<br>${esc(a.symptom)}`+a.log_excerpt.map(l=>`<code>${esc(l)}</code>`).join("");
+  $("#offOut").innerHTML=$("#onOut").innerHTML='<span class="muted">Run an incident to compare.</span>'}
+function render(d,on,idx){
+  const rb=d.runbook&&/RB-\d{3}/.test(d.runbook)?d.runbook.match(/RB-\d{3}/)[0]:null;
+  const verified=on&&rb&&d.memories_used.join(" ").includes(rb);
+  let h=`<div class="lbl">Root cause · confidence ${Math.round(d.confidence*100)}%</div>${esc(d.root_cause)}`;
+  h+=`<div class="lbl">Recommended fix</div><div class="fix">${esc(d.recommended_fix)}</div>`;
+  h+=`<div class="lbl">Runbook</div>`+(verified?`<span class="badge good">✓ ${esc(rb)} · verified in team memory</span>`:
+     d.runbook?`<span class="badge warn">⚠ unverified: ${esc(String(d.runbook).slice(0,90))}</span>`:`<span class="badge warn">⚠ none</span>`);
+  if(d.avoid?.length)h+=`<div class="lbl">Avoid</div>`+d.avoid.map(x=>`<span class="badge warn">✕ ${esc(x)}</span>`).join("");
+  if(on){
+    h+=`<div class="lbl">Cited past incidents</div>`+(d.cited_incidents.map(c=>`<span class="badge cite">${esc(c)}</span>`).join("")||'<span class="muted">none</span>');
+    h+=`<div class="lbl">Memory inspector · ${d.memories_used.length} recalled (${d.recall_latency_ms} ms)</div>`;
+    h+=d.memories_used.slice(0,8).map(m=>`<div class="mem ${d.hop2_memories.includes(m)?"h2":""}">${esc(m.slice(0,230))}${d.hop2_memories.includes(m)?' <span class="badge" style="color:#a78bfa">hop 2</span>':""}</div>`).join("");
+    h+=`<div class="fb"><div class="lbl">Teach it: did this fix work?</div>
+      <button class="w" onclick="fb(${idx},true)">✓ Worked</button><button class="f" onclick="fb(${idx},false)">✕ Failed</button><span id="fbmsg" class="muted"></span></div>`;
+  }
+  if(d.error)h+=`<div class="lbl">Notes</div><span class="muted">${esc(d.error)}</span>`;
+  return h}
+let last={};
+async function run(){
+  const i=+$("#sel").value;$("#run").disabled=true;$("#status").textContent="Running both agents…";
+  $("#offOut").innerHTML=$("#onOut").innerHTML='<span class="muted">Thinking…</span>';
+  try{
+    const [off,on]=await Promise.all([api("/api/diagnose",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({index:i,memory:false})}),
+                                       api("/api/diagnose",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({index:i,memory:true})})]);
+    last=on.diagnosis;$("#offOut").innerHTML=render(off.diagnosis,false,i);$("#onOut").innerHTML=render(on.diagnosis,true,i);$("#status").textContent="";
+  }catch(e){$("#status").textContent="Error: "+e.message}
+  $("#run").disabled=false}
+async function fb(i,worked){
+  try{await api("/api/feedback",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({incident_id:alerts[i].incident_id,fix:last.recommended_fix,worked})});
+    $("#fbmsg").textContent=worked?" ✓ Retained in Hindsight: it will favour this fix next time.":" ✓ Retained in Hindsight: it will avoid this fix next time."}
+  catch(e){$("#fbmsg").textContent=" Could not save: "+e.message}}
+$("#run").onclick=run;
+async function loadResults(){
+  const r=await api("/api/results");
+  if(r.live?.summary){const s=r.live.summary,W=520,H=210,g=[["Root cause",s.off_cause_acc,s.on_cause_acc],["Right runbook",s.off_runbook_acc,s.on_runbook_acc]];
+    let v=`<svg viewBox="0 0 ${W} ${H}" width="100%">`;
+    g.forEach(([n,a,b],k)=>{const x=60+k*220;[[a,"#f59e0b",0,"OFF"],[b,"#22d3ee",70,"ON"]].forEach(([val,c,dx,l])=>{const h=val*140;
+      v+=`<rect x="${x+dx}" y="${170-h}" width="60" height="${h}" fill="${c}" rx="4"/><text x="${x+dx+30}" y="${164-h}" text-anchor="middle" style="fill:#e8edf7;font-size:13px;font-weight:700">${Math.round(val*100)}%</text><text x="${x+dx+30}" y="186" text-anchor="middle">${l}</text>`});
+      v+=`<text x="${x+65}" y="204" text-anchor="middle">${n}</text>`});
+    $("#bars").innerHTML=v+"</svg>"}
+  if(r.curve?.rows?.length){const rows=r.curve.rows,W=520,H=210,pts=[];
+    rows.forEach((_,i)=>{const w=rows.slice(Math.max(0,i-7),i+1);pts.push(w.filter(x=>x.runbook_ok).length/w.length)});
+    const X=i=>40+i*(460/(rows.length-1||1)),Y=v=>170-v*140;
+    let v=`<svg viewBox="0 0 ${W} ${H}" width="100%">`;[0,.5,1].forEach(t=>v+=`<line x1="40" x2="500" y1="${Y(t)}" y2="${Y(t)}" stroke="#24304f"/><text x="6" y="${Y(t)+4}">${t*100}%</text>`);
+    v+=`<polyline fill="none" stroke="#22d3ee" stroke-width="3" points="${pts.map((p,i)=>X(i)+","+Y(p)).join(" ")}"/>`;
+    v+=`<text x="270" y="200" text-anchor="middle">incidents seen by the agent →</text></svg>`;$("#curve").innerHTML=v}}
+init();
+</script></body></html>

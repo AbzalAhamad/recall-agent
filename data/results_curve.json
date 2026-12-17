@@ -1,0 +1,479 @@
+{
+  "mode": "curve",
+  "ran_at": "2026-12-16T17:52:05.365398Z",
+  "rows": [
+    {
+      "n_memories_before": 0,
+      "incident": "INC-2000",
+      "family": "disk_full_logs",
+      "correct": true,
+      "runbook_ok": false,
+      "confidence": 0.95,
+      "cited": []
+    },
+    {
+      "n_memories_before": 1,
+      "incident": "INC-2001",
+      "family": "bad_deploy_config",
+      "correct": true,
+      "runbook_ok": false,
+      "confidence": 0.92,
+      "cited": []
+    },
+    {
+      "n_memories_before": 2,
+      "incident": "INC-2002",
+      "family": "disk_full_logs",
+      "correct": true,
+      "runbook_ok": true,
+      "confidence": 0.92,
+      "cited": [
+        "INC-2000"
+      ]
+    },
+    {
+      "n_memories_before": 3,
+      "incident": "INC-2003",
+      "family": "memory_leak",
+      "correct": true,
+      "runbook_ok": false,
+      "confidence": 0.4,
+      "cited": []
+    },
+    {
+      "n_memories_before": 4,
+      "incident": "INC-2004",
+      "family": "bad_deploy_config",
+      "correct": true,
+      "runbook_ok": true,
+      "confidence": 0.9,
+      "cited": [
+        "INC-2001"
+      ]
+    },
+    {
+      "n_memories_before": 5,
+      "incident": "INC-2005",
+      "family": "disk_full_logs",
+      "correct": true,
+      "runbook_ok": true,
+      "confidence": 0.9,
+      "cited": [
+        "INC-2000",
+        "INC-2002"
+      ]
+    },
+    {
+      "n_memories_before": 6,
+      "incident": "INC-2006",
+      "family": "kafka_lag",
+      "correct": true,
+      "runbook_ok": false,
+      "confidence": 0.85,
+      "cited": [
+        "INC-2005"
+      ]
+    },
+    {
+      "n_memories_before": 7,
+      "incident": "INC-2007",
+      "family": "tls_cert_expiry",
+      "correct": true,
+      "runbook_ok": false,
+      "confidence": 0.9,
+      "cited": [
+        "INC-2004",
+        "INC-2001"
+      ]
+    },
+    {
+      "n_memories_before": 8,
+      "incident": "INC-2008",
+      "family": "dns_coredns",
+      "correct": true,
+      "runbook_ok": false,
+      "confidence": 0.3,
+      "cited": []
+    },
+    {
+      "n_memories_before": 9,
+      "incident": "INC-2009",
+      "family": "bad_deploy_config",
+      "correct": true,
+      "runbook_ok": true,
+      "confidence": 0.9,
+      "cited": [
+        "INC-2001"
+      ]
+    },
+    {
+      "n_memories_before": 10,
+      "incident": "INC-2010",
+      "family": "tls_cert_expiry",
+      "correct": true,
+      "runbook_ok": false,
+      "confidence": 0.9,
+      "cited": [
+        "INC-2007"
+      ]
+    },
+    {
+      "n_memories_before": 11,
+      "incident": "INC-2011",
+      "family": "dns_coredns",
+      "correct": true,
+      "runbook_ok": true,
+      "confidence": 0.9,
+      "cited": [
+        "INC-2008"
+      ]
+    },
+    {
+      "n_memories_before": 12,
+      "incident": "INC-2012",
+      "family": "bad_deploy_config",
+      "correct": true,
+      "runbook_ok": true,
+      "confidence": 0.92,
+      "cited": [
+        "INC-2001",
+        "INC-2004",
+        "INC-2009"
+      ]
+    },
+    {
+      "n_memories_before": 13,
+      "incident": "INC-2013",
+      "family": "memory_leak",
+      "correct": true,
+      "runbook_ok": true,
+      "confidence": 0.8,
+      "cited": [
+        "INC-2003"
+      ]
+    },
+    {
+      "n_memories_before": 14,
+      "incident": "INC-2014",
+      "family": "redis_eviction",
+      "correct": true,
+      "runbook_ok": false,
+      "confidence": 0.9,
+      "cited": [
+        "INC-2003"
+      ]
+    },
+    {
+      "n_memories_before": 15,
+      "incident": "INC-2015",
+      "family": "tls_cert_expiry",
+      "correct": true,
+      "runbook_ok": true,
+      "confidence": 0.9,
+      "cited": [
+        "INC-2010",
+        "INC-2007"
+      ]
+    },
+    {
+      "n_memories_before": 16,
+      "incident": "INC-2016",
+      "family": "kafka_lag",
+      "correct": true,
+      "runbook_ok": true,
+      "confidence": 0.9,
+      "cited": [
+        "INC-2006"
+      ]
+    },
+    {
+      "n_memories_before": 17,
+      "incident": "INC-2017",
+      "family": "db_pool",
+      "correct": true,
+      "runbook_ok": false,
+      "confidence": 0.6,
+      "cited": []
+    },
+    {
+      "n_memories_before": 18,
+      "incident": "INC-2018",
+      "family": "dns_coredns",
+      "correct": true,
+      "runbook_ok": true,
+      "confidence": 0.9,
+      "cited": [
+        "INC-2008",
+        "INC-2011"
+      ]
+    },
+    {
+      "n_memories_before": 19,
+      "incident": "INC-2019",
+      "family": "kafka_lag",
+      "correct": true,
+      "runbook_ok": true,
+      "confidence": 0.9,
+      "cited": [
+        "INC-2016",
+        "INC-2006"
+      ]
+    },
+    {
+      "n_memories_before": 20,
+      "incident": "INC-2020",
+      "family": "disk_full_logs",
+      "correct": true,
+      "runbook_ok": true,
+      "confidence": 0.9,
+      "cited": [
+        "INC-2005",
+        "INC-2000",
+        "INC-2002"
+      ]
+    },
+    {
+      "n_memories_before": 21,
+      "incident": "INC-2021",
+      "family": "kafka_lag",
+      "correct": true,
+      "runbook_ok": true,
+      "confidence": 0.92,
+      "cited": [
+        "INC-2006",
+        "INC-2019",
+        "INC-2016"
+      ]
+    },
+    {
+      "n_memories_before": 22,
+      "incident": "INC-2022",
+      "family": "redis_eviction",
+      "correct": true,
+      "runbook_ok": false,
+      "confidence": 0.85,
+      "cited": [
+        "INC-2014",
+        "INC-2013"
+      ]
+    },
+    {
+      "n_memories_before": 23,
+      "incident": "INC-2023",
+      "family": "dns_coredns",
+      "correct": true,
+      "runbook_ok": true,
+      "confidence": 0.9,
+      "cited": [
+        "INC-2008",
+        "INC-2011",
+        "INC-2018"
+      ]
+    },
+    {
+      "n_memories_before": 24,
+      "incident": "INC-2024",
+      "family": "db_pool",
+      "correct": true,
+      "runbook_ok": false,
+      "confidence": 0.85,
+      "cited": [
+        "INC-2017"
+      ]
+    },
+    {
+      "n_memories_before": 25,
+      "incident": "INC-2025",
+      "family": "tls_cert_expiry",
+      "correct": true,
+      "runbook_ok": true,
+      "confidence": 0.95,
+      "cited": [
+        "INC-2015",
+        "INC-2007",
+        "INC-2010"
+      ]
+    },
+    {
+      "n_memories_before": 26,
+      "incident": "INC-2026",
+      "family": "kafka_lag",
+      "correct": true,
+      "runbook_ok": true,
+      "confidence": 0.9,
+      "cited": [
+        "INC-2006",
+        "INC-2021",
+        "INC-2016",
+        "INC-2019"
+      ]
+    },
+    {
+      "n_memories_before": 27,
+      "incident": "INC-2027",
+      "family": "tls_cert_expiry",
+      "correct": true,
+      "runbook_ok": true,
+      "confidence": 0.9,
+      "cited": [
+        "INC-2007",
+        "INC-2010",
+        "INC-2015",
+        "INC-2025"
+      ]
+    },
+    {
+      "n_memories_before": 28,
+      "incident": "INC-2028",
+      "family": "bad_deploy_config",
+      "correct": true,
+      "runbook_ok": true,
+      "confidence": 0.92,
+      "cited": [
+        "INC-2001",
+        "INC-2009",
+        "INC-2012"
+      ]
+    },
+    {
+      "n_memories_before": 29,
+      "incident": "INC-2029",
+      "family": "memory_leak",
+      "correct": true,
+      "runbook_ok": true,
+      "confidence": 0.9,
+      "cited": [
+        "INC-2013",
+        "INC-2003"
+      ]
+    },
+    {
+      "n_memories_before": 30,
+      "incident": "INC-2030",
+      "family": "db_pool",
+      "correct": true,
+      "runbook_ok": true,
+      "confidence": 0.9,
+      "cited": [
+        "INC-2017",
+        "INC-2024"
+      ]
+    },
+    {
+      "n_memories_before": 31,
+      "incident": "INC-2031",
+      "family": "redis_eviction",
+      "correct": true,
+      "runbook_ok": true,
+      "confidence": 0.9,
+      "cited": [
+        "INC-2014",
+        "INC-2022"
+      ]
+    },
+    {
+      "n_memories_before": 32,
+      "incident": "INC-2032",
+      "family": "dns_coredns",
+      "correct": true,
+      "runbook_ok": true,
+      "confidence": 0.9,
+      "cited": [
+        "INC-2023",
+        "INC-2018",
+        "INC-2011",
+        "INC-2008"
+      ]
+    },
+    {
+      "n_memories_before": 33,
+      "incident": "INC-2033",
+      "family": "redis_eviction",
+      "correct": true,
+      "runbook_ok": true,
+      "confidence": 0.9,
+      "cited": [
+        "INC-2031",
+        "INC-2022",
+        "INC-2014"
+      ]
+    },
+    {
+      "n_memories_before": 34,
+      "incident": "INC-2034",
+      "family": "disk_full_logs",
+      "correct": false,
+      "runbook_ok": false,
+      "confidence": 0.0,
+      "cited": []
+    },
+    {
+      "n_memories_before": 35,
+      "incident": "INC-2035",
+      "family": "redis_eviction",
+      "correct": true,
+      "runbook_ok": true,
+      "confidence": 0.9,
+      "cited": [
+        "INC-2033",
+        "INC-2031",
+        "INC-2022",
+        "INC-2014"
+      ]
+    },
+    {
+      "n_memories_before": 36,
+      "incident": "INC-2036",
+      "family": "memory_leak",
+      "correct": false,
+      "runbook_ok": false,
+      "confidence": 0.0,
+      "cited": []
+    },
+    {
+      "n_memories_before": 37,
+      "incident": "INC-2037",
+      "family": "db_pool",
+      "correct": true,
+      "runbook_ok": true,
+      "confidence": 0.92,
+      "cited": [
+        "INC-2031",
+        "INC-2017",
+        "INC-2014",
+        "INC-2007",
+        "INC-2030"
+      ]
+    },
+    {
+      "n_memories_before": 38,
+      "incident": "INC-2038",
+      "family": "db_pool",
+      "correct": false,
+      "runbook_ok": false,
+      "confidence": 0.0,
+      "cited": []
+    },
+    {
+      "n_memories_before": 39,
+      "incident": "INC-2039",
+      "family": "memory_leak",
+      "correct": true,
+      "runbook_ok": true,
+      "confidence": 0.9,
+      "cited": [
+        "INC-2003",
+        "INC-2029",
+        "INC-2036",
+        "INC-2004"
+      ]
+    }
+  ],
+  "summary": {
+    "first_quarter_runbook_acc": 0.4,
+    "last_quarter_runbook_acc": 0.7,
+    "first_quarter_cause_acc": 1.0,
+    "last_quarter_cause_acc": 0.7,
+    "n": 40
+  }
+}

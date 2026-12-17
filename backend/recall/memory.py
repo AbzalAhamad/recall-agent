@@ -43,6 +43,7 @@ class RecallResult:
 class Memory(Protocol):
     name: str
     def retain_incident(self, inc: dict) -> None: ...
+    def retain_runbook(self, runbook: str, root_cause: str) -> None: ...
     def retain_outcome(self, incident_id: str, worked: bool, fix: str, minutes: int | None, note: str = "") -> None: ...
     def recall(self, query: str, max_tokens: int = 2048) -> RecallResult: ...
     def reflect(self, query: str) -> str: ...
@@ -51,7 +52,10 @@ class Memory(Protocol):
 def incident_to_document(inc: dict) -> str:
     """Narrative form: Hindsight extracts typed facts + entities from prose far better than raw JSON."""
     failed = "; ".join(inc["failed_attempts"]) or "none"
+    rb_id, _, rb_title = inc["runbook"].partition(" ")
     return (
+        f"Runbook {rb_id} ({rb_title}) was the runbook used to resolve incident {inc['incident_id']}, "
+        f"whose root cause was: {inc['root_cause']}. "
         f"Incident {inc['incident_id']} ({inc['severity']}) on service {inc['service']}. "
         f"Symptom: {inc['symptom']}. "
         f"Log signatures: {' | '.join(inc['log_excerpt'])}. "
@@ -112,6 +116,14 @@ class HindsightMemory:
         except TypeError:   # older SDK without some kwargs
             _with_retry(lambda: self.client.retain(**base))
 
+    def retain_runbook(self, runbook: str, root_cause: str) -> None:
+        """Team knowledge: which runbook handles which root cause. Stored as its own self-contained memory."""
+        rb_id, _, rb_title = runbook.partition(" ")
+        content = (f"Our team's runbook for '{root_cause}' is {rb_id} ({rb_title}). "
+                   f"When an incident shows this root cause, follow runbook {rb_id}.")
+        _with_retry(lambda: self.client.retain(bank_id=self.bank_id, content=content,
+                                               context="runbook-knowledge", document_id=f"runbook-{rb_id}"))
+
     def retain_outcome(self, incident_id, worked, fix, minutes, note=""):
         """The feedback loop: engineers mark a suggested fix as worked/failed. This is how the agent LEARNS."""
         verdict = "WORKED" if worked else "FAILED"
@@ -128,6 +140,12 @@ class HindsightMemory:
         mems = [Recalled(text=r.text, type=getattr(r, "type", "world")) for r in res.results]
         return RecallResult(memories=mems, latency_ms=int((time.time() - t0) * 1000))
 
+    def close(self) -> None:
+        fn = getattr(self.client, "close", None)
+        if callable(fn):
+            try: fn()
+            except Exception: pass
+
     def reflect(self, query: str) -> str:
         ans = _with_retry(lambda: self.client.reflect(bank_id=self.bank_id, query=query))
         return getattr(ans, "text", str(ans))
@@ -137,6 +155,7 @@ class NullMemory:
     """Memory OFF. Same interface, remembers nothing. The generic-agent control for the demo."""
     name = "none"
     def retain_incident(self, inc): pass
+    def retain_runbook(self, *a, **k): pass
     def retain_outcome(self, *a, **k): pass
     def recall(self, query, max_tokens=2048): return RecallResult()
     def reflect(self, query): return ""

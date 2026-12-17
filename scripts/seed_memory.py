@@ -15,4 +15,9 @@ mem = HindsightMemory()
 mem.ensure_bank()
 for inc in track(data, description="Retaining incidents into Hindsight"):
     mem.retain_incident(inc)
+runbooks = json.loads((Path(__file__).resolve().parent.parent / "data/runbooks.json").read_text())
+for rb, root_cause in runbooks.items():
+    mem.retain_runbook(rb, root_cause)
+print(f"Retained {len(runbooks)} runbook mappings.")
+mem.close()
 print(f"Retained {len(data)} incidents into bank '{mem.bank_id}'. Memory is ready.")

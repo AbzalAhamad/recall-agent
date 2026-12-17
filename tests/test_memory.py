@@ -32,3 +32,11 @@ def test_outcome_feedback_is_retained():
 
 def test_null_memory_remembers_nothing():
     assert NullMemory().recall("anything").memories == []
+
+def test_runbook_is_explicit_in_incident_doc_and_retained_alone():
+    inc = json.loads((ROOT / "data/incidents_history.json").read_text())[0]
+    rb_id = inc["runbook"].split()[0]
+    assert rb_id in incident_to_document(inc).split(".")[0]      # first sentence, not buried
+    c = FakeClient(); m = HindsightMemory(bank_id="t", client=c)
+    m.retain_runbook(inc["runbook"], inc["root_cause"])
+    assert rb_id in c.docs[0] and inc["root_cause"] in c.docs[0]
