@@ -1,4 +1,4 @@
-"""Groq LLM wrapper, built for the failure modes the hackathon doc warns about:
+"""Groq LLM wrapper, built for the failure modes the doc warns about:
 function-calling / JSON errors, rate limits and retired models. We avoid native tool-calling for the core path
 (memory recall is deterministic code) and use JSON output with parsing repair, model fallback and smart retries."""
 from __future__ import annotations
